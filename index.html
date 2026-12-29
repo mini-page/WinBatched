@@ -1,110 +1,149 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="WinBatched – Windows Batch, PowerShell & Registry Automation Toolkit">
-    <title>WinBatched | Windows Automation Toolkit</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['Fira Code', 'monospace'] },
-                    colors: { win: { dark: '#0c0c0c', panel: '#1e1e1e', accent: '#3b82f6', warn: '#eab308' } }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { background-color: #0c0c0c; color: #e2e8f0; }
-        .active-nav { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; border-right: 3px solid #3b82f6; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WinBatched - Windows Batch, PowerShell & Registry Automation Toolkit">
+  <title>WinBatched — Windows Automation Toolkit</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #22d3ee;
+      --accent: #6366f1;
+      --bg-dark: #0a0e17;
+      --bg-card: #141824;
+      --text: #e4e4e7;
+      --text-dim: #a1a1aa;
+      --border: #27272a;
+      --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    code, pre { font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace; font-size: 0.9em; }
+    a { color: var(--secondary); text-decoration: none; transition: all 0.25s ease; }
+    a:hover { color: #93c5fd; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .glass { background: rgba(20, 24, 36, 0.72); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; }
+    .gradient-text { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .navbar { background: rgba(5, 8, 16, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 1rem 0; position: sticky; top: 0; z-index: 100; }
+    .navbar-inner { max-width: 1280px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .nav-links { display: flex; gap: 1.75rem; list-style: none; align-items: center; }
+    .nav-links a { color: var(--text-dim); font-weight: 600; font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--primary); }
+    .hero { padding: 6.5rem 2rem 4.5rem; text-align: center; background: radial-gradient(circle at center, rgba(59, 130, 246, 0.16) 0%, transparent 65%); }
+    .hero-badge { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd; font-size: 0.8rem; font-weight: 700; margin-bottom: 1.25rem; }
+    .hero-title { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.1; margin-bottom: 1.25rem; }
+    .hero-subtitle { font-size: 1.15rem; color: var(--text-dim); max-width: 700px; margin: 0 auto 2.25rem; }
+    .install-bar { display: flex; align-items: center; max-width: 640px; margin: 0 auto 2rem; padding: 0.5rem 0.75rem; gap: 0.75rem; }
+    .install-bar code { flex: 1; text-align: left; color: #f8fafc; overflow-x: auto; white-space: nowrap; }
+    .btn { padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.25s ease; border: none; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
+    .btn-primary { background: var(--gradient-primary); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.28); }
+    .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .hero-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .section { padding: 4rem 0; }
+    .section-title { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center; }
+    .section-sub { color: var(--text-dim); text-align: center; margin-bottom: 2.5rem; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+    .feature-item { padding: 2rem; transition: transform 0.25s ease, border-color 0.25s ease; }
+    .feature-item:hover { transform: translateY(-4px); border-color: rgba(59, 130, 246, 0.5); }
+    .feature-icon { font-size: 2rem; color: var(--primary); margin-bottom: 1rem; }
+    .feature-item h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .feature-item p { color: var(--text-dim); font-size: 0.92rem; }
+    .terminal { background: #050810; border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; font-family: 'Fira Code', Consolas, monospace; font-size: 0.9rem; color: #93c5fd; overflow-x: auto; }
+    .juice-promo { padding: 2.25rem; border: 1px solid rgba(233, 30, 99, 0.4); background: linear-gradient(135deg, rgba(233, 30, 99, 0.12), rgba(20, 24, 36, 0.9)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    footer { border-top: 1px solid var(--border); padding: 2.5rem 2rem; text-align: center; color: var(--text-dim); font-size: 0.9rem; margin-top: 3rem; }
+    .siblings { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    @media (max-width: 768px) { .nav-links { display: none; } }
+  </style>
 </head>
-<body class="flex h-screen overflow-hidden">
-    <aside class="w-64 bg-win-panel border-r border-slate-800 hidden md:flex flex-col">
-        <div class="h-16 flex items-center px-6 border-b border-slate-800">
-            <i class="fa-solid fa-terminal text-win-accent text-xl mr-3"></i>
-            <span class="font-bold text-lg">WinBatched</span>
-            <span class="ml-auto text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">v2.0</span>
-        </div>
-        <nav class="flex-1 py-4">
-            <ul class="space-y-1">
-                <li><button onclick="switchTab('home')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white active-nav" data-target="home"><i class="fa-solid fa-house w-6"></i> Overview</button></li>
-                <li><button onclick="switchTab('groups')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white" data-target="groups"><i class="fa-solid fa-folder-tree w-6"></i> Script Groups</button></li>
-                <li><button onclick="switchTab('cli')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white" data-target="cli"><i class="fa-solid fa-code w-6"></i> CLI &amp; TUI</button></li>
-                <li><button onclick="switchTab('secretjuice')" class="nav-item w-full text-left px-6 py-3 text-purple-400 hover:text-white" data-target="secretjuice"><i class="fa-solid fa-syringe w-6"></i> TheSecretJuice</button></li>
-            </ul>
-        </nav>
-        <div class="p-4 border-t border-slate-800 space-y-2">
-            <a href="https://github.com/mini-page/WinBatched" target="_blank" class="flex items-center justify-center w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded text-sm font-mono"><i class="fa-brands fa-github mr-2"></i> WinBatched</a>
-            <a href="https://github.com/mini-page/asllock" target="_blank" class="flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-slate-400 py-1.5 rounded text-xs font-mono">Sibling: ASLLock</a>
-        </div>
-    </aside>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="#top" class="brand"><span>🧰</span><span class="gradient-text">WinBatched</span></a>
+      <ul class="nav-links">
+        <li><a href="#groups">Groups</a></li>
+        <li><a href="#cli">CLI &amp; TUI</a></li>
+        <li><a href="#secretjuice">TheSecretJuice</a></li>
+        <li><a href="https://github.com/mini-page/WinBatched" target="_blank"><i class="fab fa-github"></i> GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
 
-    <main class="flex-1 overflow-y-auto p-6 md:p-12">
-        <section id="home" class="tab-content max-w-5xl mx-auto">
-            <span class="bg-win-accent/10 text-win-accent text-xs font-bold px-2 py-1 rounded uppercase">Windows Batch + PowerShell</span>
-            <h1 class="text-4xl md:text-5xl font-bold text-white mt-4 mb-4">Windows Automation <span class="text-win-accent">Toolkit</span></h1>
-            <p class="text-lg text-slate-400 mb-6">Grouped `.bat` scripts for cleanup, networking, system specs, user management, and integrated RegyMonitor registry auditing — runnable standalone or inside TheSecretJuice.</p>
-            <div class="bg-win-panel border border-slate-700 rounded-lg p-2 flex items-center max-w-xl mb-8">
-                <span class="bg-slate-800 text-slate-400 px-3 py-1.5 rounded text-xs font-mono">PS&gt;</span>
-                <code id="clone-cmd" class="flex-1 px-3 text-slate-200 font-mono text-sm truncate">git clone https://github.com/mini-page/WinBatched.git</code>
-                <button onclick="copyText('clone-cmd')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded text-sm"><i class="fa-regular fa-copy"></i></button>
-            </div>
-            <div class="bg-gradient-to-r from-purple-900/40 via-win-panel to-blue-900/30 border border-purple-500/40 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-2 py-0.5 rounded uppercase">Ecosystem</span>
-                    <h3 class="text-xl font-bold text-white mt-2">Plug into <span class="text-purple-400">TheSecretJuice</span></h3>
-                    <p class="text-sm text-slate-400">Use WinBatched standalone, or opt in from TheSecretJuice with <code class="text-purple-300">run steroid winbatched</code>.</p>
-                </div>
-                <button onclick="switchTab('secretjuice')" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-sm font-medium">Explore TheSecretJuice</button>
-            </div>
-        </section>
+  <section id="top" class="hero">
+    <div class="container">
+      <span class="hero-badge">v2.1 • Batch + PowerShell + RegyMonitor</span>
+      <h1 class="hero-title"><span class="gradient-text">Windows Automation</span><br>Toolkit</h1>
+      <p class="hero-subtitle">Standalone &amp; grouped <code>.bat</code> and PowerShell operational scripts for apps, system specs, networking, cleanup, user management, and RegyMonitor registry auditing.</p>
+      <div class="install-bar glass">
+        <code id="clone-cmd">git clone https://github.com/mini-page/WinBatched.git</code>
+        <button class="btn btn-primary" style="padding:0.45rem 0.9rem;" onclick="copyCmd('clone-cmd', this)"><i class="fas fa-copy"></i> Copy</button>
+      </div>
+      <div class="hero-buttons">
+        <a href="#groups" class="btn btn-primary"><i class="fas fa-layer-group"></i> Browse Groups</a>
+        <a href="#secretjuice" class="btn btn-outline"><i class="fas fa-syringe"></i> Use with TheSecretJuice</a>
+      </div>
+    </div>
+  </section>
 
-        <section id="groups" class="tab-content hidden max-w-5xl mx-auto">
-            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-800 pb-4">Included Script Groups</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">apps/ &amp; dev/ (PowerShell)</h3><p class="text-sm text-slate-400"><code>Get-AppsInfo.ps1</code>, <code>Update-Apps.ps1</code>, <code>Dev-ToolsInfo.ps1</code></p></div>
-                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">net/ &amp; sys/ (PowerShell)</h3><p class="text-sm text-slate-400"><code>Net-Works.ps1</code>, <code>Sys-Info.ps1</code>, <code>Sys-Maintanance.ps1</code>, <code>Clean-OldFiles.ps1</code>, <code>Restart-specs.ps1</code></p></div>
-                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">cleanup/ &amp; networking/</h3><p class="text-sm text-slate-400"><code>clear-temp.bat</code>, <code>autoFileArranger.bat</code>, <code>test-internet.bat</code>, <code>networkTroubleshooter.bat</code>, <code>manage-wifi-passwords.bat</code></p></div>
-                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">system/, utils/ &amp; registry/</h3><p class="text-sm text-slate-400"><code>show-specs.bat</code>, <code>sysinfo.bat</code>, <code>elevate-to-admin.bat</code>, <code>run-regymonitor.bat</code></p></div>
-            </div>
-        </section>
+  <section id="groups" class="section container">
+    <h2 class="section-title">10 Curated <span class="gradient-text">Automation Groups</span></h2>
+    <p class="section-sub">Run any script standalone or launch the unified <code>winbatched</code> TUI.</p>
+    <div class="feature-grid">
+      <div class="feature-item glass"><div class="feature-icon"><i class="fas fa-cubes"></i></div><h3>apps/ &amp; dev/</h3><p><code>Get-AppsInfo.ps1</code>, <code>Update-Apps.ps1</code>, and <code>Dev-ToolsInfo.ps1</code> for multi-source software inventory &amp; updates.</p></div>
+      <div class="feature-item glass"><div class="feature-icon"><i class="fas fa-gauge-high"></i></div><h3>sys/ &amp; net/</h3><p><code>Sys-Info.ps1</code>, <code>Sys-Maintanance.ps1</code>, <code>Clean-OldFiles.ps1</code>, <code>Restart-specs.ps1</code>, and <code>Net-Works.ps1</code>.</p></div>
+      <div class="feature-item glass"><div class="feature-icon"><i class="fas fa-broom"></i></div><h3>cleanup/ &amp; networking/</h3><p><code>clear-temp.bat</code>, <code>autoFileArranger.bat</code>, <code>test-internet.bat</code>, <code>networkTroubleshooter.bat</code>, <code>manage-wifi-passwords.bat</code>.</p></div>
+      <div class="feature-item glass"><div class="feature-icon"><i class="fas fa-shield-virus"></i></div><h3>registry/ (RegyMonitor)</h3><p><code>run-regymonitor.bat</code> &amp; <code>regy-config.bat</code> for Windows persistence &amp; registry change auditing.</p></div>
+    </div>
+  </section>
 
-        <section id="cli" class="tab-content hidden max-w-5xl mx-auto">
-            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-800 pb-4">CLI &amp; TUI Usage</h2>
-            <pre class="bg-win-panel border border-slate-800 p-6 rounded-xl font-mono text-sm text-green-400 overflow-x-auto">winbatched                 # Interactive TUI / fzf picker
-winbatched list            # List all scripts grouped by category
-winbatched cleanup         # Pick and run cleanup scripts
+  <section id="cli" class="section container">
+    <h2 class="section-title">Unified <span class="gradient-text">CLI &amp; TUI</span></h2>
+    <p class="section-sub">Works with <code>fzf</code> or built-in numbered menu.</p>
+    <pre class="terminal">winbatched                 # Interactive TUI / fzf picker
+winbatched list            # List all .bat and .ps1 tools
+winbatched apps            # Browse &amp; run app inventory/updater
 winbatched registry        # Launch RegyMonitor registry auditing
 winbatched clear-temp      # Run a specific script directly</pre>
-        </section>
+  </section>
 
-        <section id="secretjuice" class="tab-content hidden max-w-5xl mx-auto">
-            <h2 class="text-3xl font-bold text-white mb-4 border-b border-slate-800 pb-4"><i class="fa-solid fa-syringe text-purple-400 mr-2"></i> TheSecretJuice Integration</h2>
-            <p class="text-slate-400 mb-6">WinBatched stays optional inside TheSecretJuice so your shell startup stays fast until you choose to add it.</p>
-            <pre class="bg-win-panel border border-purple-500/30 p-6 rounded-xl font-mono text-sm text-purple-300 overflow-x-auto">run steroid winbatched   # Load WinBatched wrapper on demand
-winbatched net             # Run networking scripts via fzf
-juice-help winbatched      # Inspect module commands</pre>
-        </section>
-    </main>
+  <section id="secretjuice" class="section container">
+    <div class="juice-promo glass">
+      <div style="max-width:720px;">
+        <span style="color:#f472b6; font-weight:700; font-size:0.8rem; text-transform:uppercase;">💉 TheSecretJuice Ecosystem</span>
+        <h2 style="font-size:1.75rem; margin:0.35rem 0;">Opt-In Muscle for <span style="background:linear-gradient(135deg,#e91e63,#9c27b0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TheSecretJuice</span></h2>
+        <p style="color:var(--text-dim); margin-bottom:0.75rem;">WinBatched stays optional so TheSecretJuice loads instantly—pull it in only when you want it.</p>
+        <code style="color:#f9a8d4;">run steroid winbatched &nbsp;|&nbsp; winbatched sys</code>
+      </div>
+      <a href="https://github.com/mini-page/TheSecretJuice" target="_blank" class="btn" style="background:linear-gradient(135deg,#e91e63,#9c27b0); color:#fff;">Explore TheSecretJuice <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </section>
 
-    <script>
-        function switchTab(id) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(id).classList.remove('hidden');
-            document.querySelectorAll('.nav-item').forEach(b => {
-                b.classList.toggle('active-nav', b.dataset.target === id);
-                b.classList.toggle('text-white', b.dataset.target === id);
-            });
-        }
-        function copyText(id) {
-            navigator.clipboard.writeText(document.getElementById(id).innerText);
-        }
-    </script>
+  <footer>
+    <div class="siblings">
+      <a href="https://github.com/mini-page/TheSecretJuice">TheSecretJuice</a>
+      <a href="https://github.com/mini-page/asllock">ASLLock</a>
+      <a href="https://github.com/mini-page/sniprun">sniprun</a>
+      <a href="https://github.com/mini-page/typer">typer</a>
+      <a href="https://github.com/mini-page/mean-cli">mean-cli</a>
+      <a href="https://github.com/mini-page/SyncMaster">SyncMaster</a>
+    </div>
+    <p>WinBatched • Built by <a href="https://github.com/mini-page">mini-page</a> • MIT License</p>
+  </footer>
+
+  <script>
+    function copyCmd(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).innerText);
+      const old = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+      setTimeout(() => btn.innerHTML = old, 1800);
+    }
+  </script>
 </body>
 </html>
