@@ -1,0 +1,5 @@
+registry/state.json
+registry/audit_log.csv
+__pycache__/
+*.pyc
+*.log

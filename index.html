@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WinBatched – Windows Batch, PowerShell & Registry Automation Toolkit">
+    <title>WinBatched | Windows Automation Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['Fira Code', 'monospace'] },
+                    colors: { win: { dark: '#0c0c0c', panel: '#1e1e1e', accent: '#3b82f6', warn: '#eab308' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0c0c0c; color: #e2e8f0; }
+        .active-nav { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; border-right: 3px solid #3b82f6; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <aside class="w-64 bg-win-panel border-r border-slate-800 hidden md:flex flex-col">
+        <div class="h-16 flex items-center px-6 border-b border-slate-800">
+            <i class="fa-solid fa-terminal text-win-accent text-xl mr-3"></i>
+            <span class="font-bold text-lg">WinBatched</span>
+            <span class="ml-auto text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">v2.0</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <ul class="space-y-1">
+                <li><button onclick="switchTab('home')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white active-nav" data-target="home"><i class="fa-solid fa-house w-6"></i> Overview</button></li>
+                <li><button onclick="switchTab('groups')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white" data-target="groups"><i class="fa-solid fa-folder-tree w-6"></i> Script Groups</button></li>
+                <li><button onclick="switchTab('cli')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white" data-target="cli"><i class="fa-solid fa-code w-6"></i> CLI &amp; TUI</button></li>
+                <li><button onclick="switchTab('secretjuice')" class="nav-item w-full text-left px-6 py-3 text-purple-400 hover:text-white" data-target="secretjuice"><i class="fa-solid fa-syringe w-6"></i> TheSecretJuice</button></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-800 space-y-2">
+            <a href="https://github.com/mini-page/WinBatched" target="_blank" class="flex items-center justify-center w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded text-sm font-mono"><i class="fa-brands fa-github mr-2"></i> WinBatched</a>
+            <a href="https://github.com/mini-page/asllock" target="_blank" class="flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-slate-400 py-1.5 rounded text-xs font-mono">Sibling: ASLLock</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+        <section id="home" class="tab-content max-w-5xl mx-auto">
+            <span class="bg-win-accent/10 text-win-accent text-xs font-bold px-2 py-1 rounded uppercase">Windows Batch + PowerShell</span>
+            <h1 class="text-4xl md:text-5xl font-bold text-white mt-4 mb-4">Windows Automation <span class="text-win-accent">Toolkit</span></h1>
+            <p class="text-lg text-slate-400 mb-6">Grouped `.bat` scripts for cleanup, networking, system specs, user management, and integrated RegyMonitor registry auditing — runnable standalone or inside TheSecretJuice.</p>
+            <div class="bg-win-panel border border-slate-700 rounded-lg p-2 flex items-center max-w-xl mb-8">
+                <span class="bg-slate-800 text-slate-400 px-3 py-1.5 rounded text-xs font-mono">PS&gt;</span>
+                <code id="clone-cmd" class="flex-1 px-3 text-slate-200 font-mono text-sm truncate">git clone https://github.com/mini-page/WinBatched.git</code>
+                <button onclick="copyText('clone-cmd')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded text-sm"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <div class="bg-gradient-to-r from-purple-900/40 via-win-panel to-blue-900/30 border border-purple-500/40 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-2 py-0.5 rounded uppercase">Ecosystem</span>
+                    <h3 class="text-xl font-bold text-white mt-2">Plug into <span class="text-purple-400">TheSecretJuice</span></h3>
+                    <p class="text-sm text-slate-400">Use WinBatched standalone, or opt in from TheSecretJuice with <code class="text-purple-300">run steroid winbatched</code>.</p>
+                </div>
+                <button onclick="switchTab('secretjuice')" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-sm font-medium">Explore TheSecretJuice</button>
+            </div>
+        </section>
+
+        <section id="groups" class="tab-content hidden max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-800 pb-4">Included Script Groups</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">cleanup/</h3><p class="text-sm text-slate-400"><code>clear-temp.bat</code>, <code>autoFileArranger.bat</code></p></div>
+                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">networking/</h3><p class="text-sm text-slate-400"><code>test-internet.bat</code>, <code>networkTroubleshooter.bat</code>, <code>manage-wifi-passwords.bat</code></p></div>
+                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">system/ &amp; utils/</h3><p class="text-sm text-slate-400"><code>show-specs.bat</code>, <code>sysinfo.bat</code>, <code>elevate-to-admin.bat</code>, <code>userFilesBackup.bat</code></p></div>
+                <div class="bg-win-panel p-6 rounded-xl border border-slate-800"><h3 class="text-lg font-bold text-white mb-2">registry/ (RegyMonitor)</h3><p class="text-sm text-slate-400"><code>run-regymonitor.bat</code>, <code>regy-config.bat</code> — persistence &amp; registry auditing</p></div>
+            </div>
+        </section>
+
+        <section id="cli" class="tab-content hidden max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-800 pb-4">CLI &amp; TUI Usage</h2>
+            <pre class="bg-win-panel border border-slate-800 p-6 rounded-xl font-mono text-sm text-green-400 overflow-x-auto">winbatched                 # Interactive TUI / fzf picker
+winbatched list            # List all scripts grouped by category
+winbatched cleanup         # Pick and run cleanup scripts
+winbatched registry        # Launch RegyMonitor registry auditing
+winbatched clear-temp      # Run a specific script directly</pre>
+        </section>
+
+        <section id="secretjuice" class="tab-content hidden max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-4 border-b border-slate-800 pb-4"><i class="fa-solid fa-syringe text-purple-400 mr-2"></i> TheSecretJuice Integration</h2>
+            <p class="text-slate-400 mb-6">WinBatched stays optional inside TheSecretJuice so your shell startup stays fast until you choose to add it.</p>
+            <pre class="bg-win-panel border border-purple-500/30 p-6 rounded-xl font-mono text-sm text-purple-300 overflow-x-auto">run steroid winbatched   # Load WinBatched wrapper on demand
+winbatched net             # Run networking scripts via fzf
+juice-help winbatched      # Inspect module commands</pre>
+        </section>
+    </main>
+
+    <script>
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(b => {
+                b.classList.toggle('active-nav', b.dataset.target === id);
+                b.classList.toggle('text-white', b.dataset.target === id);
+            });
+        }
+        function copyText(id) {
+            navigator.clipboard.writeText(document.getElementById(id).innerText);
+        }
+    </script>
+</body>
+</html>
