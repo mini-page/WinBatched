@@ -1,34 +1,38 @@
 ﻿<#
 .SYNOPSIS
-    WinBatched - Standalone Windows Batch & Registry Automation Toolkit
+    WinBatched - Standalone Windows Batch, PowerShell & Registry Automation Toolkit
 .DESCRIPTION
-    Run standalone Windows .bat automation scripts by category or name,
-    including cleanup, networking, system diagnostics, user management,
+    Run standalone Windows .bat and .ps1 automation scripts by category or name,
+    including apps, dev, net, sys, cleanup, networking, system, user-management,
     utilities, and RegyMonitor registry auditing.
 .EXAMPLE
     winbatched tui
     winbatched list
-    winbatched cleanup
+    winbatched apps
+    winbatched sys-info
     winbatched clear-temp
-    winbatched registry
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)][string]$Command = 'tui',
-    [Parameter(Position = 1)][string]$Target
+    [Parameter(Position = 1)][string]$Target,
+    [Parameter(Position = 2, ValueFromRemainingArguments = $true)]$ExtraArgs
 )
 
-$script:Version    = '2.0.0'
+$script:Version    = '2.1.0'
 $script:ScriptRoot = $PSScriptRoot
 
 $script:GroupMap = @{
+    'apps'            = 'apps'
+    'app'             = 'apps'
+    'dev'             = 'dev'
+    'net'             = 'net'
+    'sys'             = 'sys'
     'cleanup'         = 'cleanup'
     'clean'           = 'cleanup'
     'networking'      = 'networking'
-    'net'             = 'networking'
     'system'          = 'system'
-    'sys'             = 'system'
     'user-management' = 'user-management'
     'users'           = 'user-management'
     'utils'           = 'utils'
@@ -36,21 +40,41 @@ $script:GroupMap = @{
     'reg'             = 'registry'
 }
 
+$script:PsEntryMap = @{
+    'get-appsinfo'     = 'apps'
+    'apps'             = 'apps'
+    'update-apps'      = 'update'
+    'update'           = 'update'
+    'dev-toolsinfo'    = 'tools'
+    'tools'            = 'tools'
+    'net-works'        = 'net'
+    'net'              = 'net'
+    'sys-info'         = 'sys'
+    'sys'              = 'sys'
+    'sys-maintanance'  = 'Optimize'
+    'optimize'         = 'Optimize'
+    'clean-oldfiles'   = 'Clean-Old'
+    'clean-old'        = 'Clean-Old'
+    'restart-specs'    = 'Restart-Terminal'
+    'restart-terminal' = 'Restart-Terminal'
+}
+
 function Get-WinBatchedInventory {
     param([string]$Group)
+    $allGroups = @('apps', 'dev', 'net', 'sys', 'cleanup', 'networking', 'system', 'user-management', 'utils', 'registry')
     $dirs = if ($Group -and $script:GroupMap.ContainsKey($Group.ToLower())) {
         @(Join-Path $script:ScriptRoot $script:GroupMap[$Group.ToLower()])
     } else {
-        @('cleanup', 'networking', 'system', 'user-management', 'utils', 'registry') |
-            ForEach-Object { Join-Path $script:ScriptRoot $_ }
+        $allGroups | ForEach-Object { Join-Path $script:ScriptRoot $_ }
     }
 
     $items = foreach ($d in $dirs) {
         if (Test-Path -LiteralPath $d) {
-            Get-ChildItem -LiteralPath $d -Filter '*.bat' -File | ForEach-Object {
+            Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Extension -in @('.bat', '.ps1') } | ForEach-Object {
                 [pscustomobject]@{
                     Category = $_.Directory.Name
                     Name     = $_.BaseName
+                    Type     = $_.Extension.TrimStart('.').ToUpper()
                     File     = $_.Name
                     FullPath = $_.FullName
                 }
@@ -60,20 +84,37 @@ function Get-WinBatchedInventory {
     return @($items)
 }
 
+function Invoke-WinBatchedItem {
+    param(
+        [Parameter(Mandatory)]$Item,
+        $PassArgs
+    )
+    Write-Host "Running [$($Item.Category)] $($Item.File)..." -ForegroundColor Cyan
+    if ($Item.Type -eq 'BAT') {
+        & cmd.exe /c "`"$($Item.FullPath)`""
+        return
+    }
+    . $Item.FullPath
+    $fn = $script:PsEntryMap[$Item.Name.ToLower()]
+    if ($fn -and (Get-Command $fn -ErrorAction SilentlyContinue)) {
+        if ($PassArgs) { & $fn @PassArgs } else { & $fn }
+    }
+}
+
 function Show-WinBatchedHelp {
     Write-Host @"
 
-  WinBatched v$script:Version - Windows Batch & Registry Toolkit
+  WinBatched v$script:Version - Windows Batch, PowerShell & Registry Toolkit
 
   USAGE:
     winbatched                       Launch interactive TUI
     winbatched list [group]          List all scripts (or filter by group)
     winbatched <group>               Interactive picker for a group
-    winbatched <script-name>         Run a specific .bat script directly
+    winbatched <script-or-alias>     Run a .bat or .ps1 tool directly
     winbatched help | version        Show help or version
 
   GROUPS:
-    cleanup, networking (net), system (sys), user-management (users), utils, registry (reg)
+    apps, dev, net, sys, cleanup, networking, system, user-management (users), utils, registry (reg)
 
 "@
 }
@@ -87,15 +128,12 @@ function Start-WinBatchedTUI {
     }
 
     if (Get-Command fzf -ErrorAction SilentlyContinue) {
-        $picked = $scripts | ForEach-Object { "{0,-16} | {1}" -f $_.Category, $_.Name } |
-            fzf --height 50% --reverse --border --header "WinBatched v$script:Version — Enter to run script"
+        $picked = $scripts | ForEach-Object { "{0,-16} | {1,-4} | {2}" -f $_.Category, $_.Type, $_.Name } |
+            fzf --height 55% --reverse --border --header "WinBatched v$script:Version — Enter to run script"
         if ($picked) {
-            $name = ($picked -split '\|')[1].Trim()
+            $name = ($picked -split '\|')[2].Trim()
             $match = $scripts | Where-Object { $_.Name -eq $name } | Select-Object -First 1
-            if ($match) {
-                Write-Host "Running [$($match.Category)] $($match.File)..." -ForegroundColor Cyan
-                & cmd.exe /c "`"$($match.FullPath)`""
-            }
+            if ($match) { Invoke-WinBatchedItem -Item $match }
         }
         return
     }
@@ -105,16 +143,14 @@ function Start-WinBatchedTUI {
         Write-Host "`n  === WinBatched v$script:Version ===" -ForegroundColor Cyan
         for ($i = 0; $i -lt $scripts.Count; $i++) {
             $idx = ($i + 1).ToString().PadLeft(2)
-            Write-Host ("  {0}. [{1,-15}] {2}" -f $idx, $scripts[$i].Category, $scripts[$i].Name) -ForegroundColor Gray
+            Write-Host ("  {0}. [{1,-15}] ({2,-3}) {3}" -f $idx, $scripts[$i].Category, $scripts[$i].Type, $scripts[$i].Name) -ForegroundColor Gray
         }
         Write-Host "   Q. Quit`n" -ForegroundColor Red
         $choice = Read-Host "  Select script number"
         if ($choice -match '^(?i)q$') { break }
         $num = 0
         if ([int]::TryParse($choice, [ref]$num) -and $num -ge 1 -and $num -le $scripts.Count) {
-            $sel = $scripts[$num - 1]
-            Write-Host "Running $($sel.File)..." -ForegroundColor Green
-            & cmd.exe /c "`"$($sel.FullPath)`""
+            Invoke-WinBatchedItem -Item $scripts[$num - 1]
             Read-Host "`nPress Enter to continue..." | Out-Null
         }
     }
@@ -123,19 +159,30 @@ function Start-WinBatchedTUI {
 switch ($Command.ToLower()) {
     'version' { Write-Output "WinBatched v$script:Version"; exit 0 }
     'help'    { Show-WinBatchedHelp; exit 0 }
-    'list'    { Get-WinBatchedInventory -Group $Target | Format-Table Category, Name, File -AutoSize; exit 0 }
+    'list'    { Get-WinBatchedInventory -Group $Target | Format-Table Category, Type, Name, File -AutoSize; exit 0 }
     'tui'     { Start-WinBatchedTUI -Group $Target; exit 0 }
     default {
-        if ($script:GroupMap.ContainsKey($Command.ToLower())) {
+        $key = $Command.ToLower()
+        if ($script:GroupMap.ContainsKey($key) -and -not $script:PsEntryMap.ContainsKey($key)) {
             Start-WinBatchedTUI -Group $Command
             exit 0
         }
         $all = Get-WinBatchedInventory
         $hit = $all | Where-Object { $_.Name -ieq $Command } | Select-Object -First 1
+        if (-not $hit -and $script:PsEntryMap.ContainsKey($key)) {
+            $fnTarget = $script:PsEntryMap[$key]
+            $hit = $all | Where-Object { $script:PsEntryMap[$_.Name.ToLower()] -eq $fnTarget } | Select-Object -First 1
+        }
         if ($hit) {
-            Write-Host "Running [$($hit.Category)] $($hit.File)..." -ForegroundColor Cyan
-            & cmd.exe /c "`"$($hit.FullPath)`""
-            exit $LASTEXITCODE
+            $pass = @()
+            if ($Target) { $pass += $Target }
+            if ($ExtraArgs) { $pass += $ExtraArgs }
+            Invoke-WinBatchedItem -Item $hit -PassArgs $pass
+            exit 0
+        }
+        if ($script:GroupMap.ContainsKey($key)) {
+            Start-WinBatchedTUI -Group $Command
+            exit 0
         }
         Write-Host "Unknown command or script '$Command'. Run 'winbatched help' or 'winbatched list'." -ForegroundColor Red
         exit 1
